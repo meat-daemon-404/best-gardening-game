@@ -13,11 +13,11 @@ import {
 } from './config.js';
 
 // The seed shop panel (world.js closes it on a click outside this rect).
-export const SHOP = { x: 380, y: 130, w: 520, h: 470, rowY: 205, rowH: 55 };
+export const SHOP = { x: 380, y: 130, w: 520, h: 470, rowY: 205, rowH: 48 };
 
 // Which crop row a click inside the shop panel hits, or -1.
 export function shopRowAt(x, y) {
-  if (x < SHOP.x || x > SHOP.x + SHOP.w || y < SHOP.rowY || y > SHOP.rowY + CROP_ORDER.length * SHOP.rowH) return -1;
+  if (x < SHOP.x || x > SHOP.x + SHOP.w || y < SHOP.rowY || y >= SHOP.rowY + CROP_ORDER.length * SHOP.rowH) return -1;
   return Math.floor((y - SHOP.rowY) / SHOP.rowH);
 }
 
@@ -473,12 +473,14 @@ function drawHUD(ctx, world, style) {
   ctx.fillStyle = HUD_TEXT;
   ctx.font = '13px sans-serif';
   ctx.fillText(`earned ${world.earned}`, 16, 50);
-  // Seed pouch: four slots with counts, selected highlighted.
+  // Keep four readable slots on screen; follow the selected shortcut.
+  const pageSize = 4;
+  const first = Math.floor(world.selected / pageSize) * pageSize;
   ctx.font = 'bold 13px sans-serif';
-  ctx.fillText('SEEDS', 150, 20);
-  for (let s = 0; s < 4; s++) {
+  ctx.fillText(`SEEDS · 1–${POUCH.length} to choose · Q to cycle`, 150, 20);
+  for (let s = first; s < Math.min(first + pageSize, POUCH.length); s++) {
     const key = POUCH[s];
-    const x = 150 + s * 80;
+    const x = 150 + (s - first) * 80;
     ctx.fillStyle = s === world.selected ? '#5d7355' : '#222c20';
     roundRect(ctx, x, 26, 76, 30, 6);
     ctx.fill();
@@ -494,7 +496,7 @@ function drawHUD(ctx, world, style) {
     ctx.fill();
     ctx.fillStyle = HUD_TEXT;
     ctx.font = '12px sans-serif';
-    ctx.fillText(`${s + 1} ${CROPS[key].name}`, x + 22, 38);
+    ctx.fillText(`${s + 1} ${CROPS[key].name}`, x + 22, 38, 51);
     ctx.fillStyle = HUD_MUTED;
     ctx.fillText(`x${world.seeds[key]}`, x + 22, 52);
   }
@@ -620,7 +622,7 @@ function drawShop(ctx, world) {
     ctx.fillStyle = HUD_TEXT;
     ctx.font = 'bold 15px sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText(crop.name, SHOP.x + 56, y + 22);
+    ctx.fillText(`[${POUCH.indexOf(key) + 1}] ${crop.name}`, SHOP.x + 56, y + 22);
     ctx.fillStyle = HUD_MUTED;
     ctx.font = '12px sans-serif';
     const seasonNote = crop.hardy ? 'grows in winter' : `loves ${SEASON_NAMES[crop.season]}`;
@@ -667,7 +669,7 @@ export function render(ctx, world, screen) {
     drawPanel(ctx, 'BLOOMSTEAD', [
       'A cozy garden through four seasons.',
       'Till · Sow · Water · Harvest · Sell',
-      'WASD move · click a plot to work it · 1-4 choose seeds',
+      `WASD move · click a plot to work it · 1–${POUCH.length} choose seeds`,
       'E water · H sell · B shop · P pause · M mute',
       '',
       'Press Space or click to start',
