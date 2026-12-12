@@ -1,7 +1,7 @@
 // Bloomstead — keyboard + mouse, turned into one plain input object per frame.
 // The world consumes the edges (click, water, sell, ...) exactly once.
 
-import { FIELD_W, FIELD_H } from './config.js';
+import { FIELD_W, FIELD_H, POUCH } from './config.js';
 
 export function createInput(canvas) {
   const held = new Set();
@@ -63,7 +63,7 @@ export function createInput(canvas) {
     if (edges.KeyM) input.mute = true;
     if (edges.KeyR) input.restart = true;
     if (edges.Space || edges.Enter) input.confirm = true;
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < POUCH.length; i++) {
       if (edges['Digit' + (i + 1)]) input.select = i;
     }
     for (const k of Object.keys(edges)) delete edges[k];

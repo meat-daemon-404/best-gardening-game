@@ -10,7 +10,7 @@ import {
   LEVEL_UP_SEED_BONUS, MOISTURE_DRAIN_OTHER, MOISTURE_DRAIN_SUMMER,
   MOISTURE_DRY_BELOW, MOISTURE_MAX, PEST_EAT_S, PEST_MAX_ON_FIELD,
   PEST_MAX_S, PEST_MIN_S, PEST_STAGE_LOSS_S, PLOT, PLOT_COLS, PLOT_GAP,
-  PLOT_ROWS, POND, RAIN_MOISTURE_RATE, SEASON_NAMES, STALL, START_COINS,
+  PLOT_ROWS, POND, POUCH, RAIN_MOISTURE_RATE, SEASON_NAMES, STALL, START_COINS,
   WATER_MOISTURE, WATER_PER_USE, WILT_AFTER_DRY_S,
 } from './config.js';
 import { makeRng, pick, range } from './random.js';
@@ -207,7 +207,7 @@ function plotAction(world, i) {
   }
   if (p.state === TILLED) {
     // Sow the selected seed if we have one, else water.
-    const key = ['carrot', 'tomato', 'pumpkin', 'kale'][world.selected];
+    const key = POUCH[world.selected];
     if (world.seeds[key] > 0) {
       world.seeds[key] -= 1;
       p.state = CROP;
@@ -300,9 +300,9 @@ export function step(world, dt, input, harmless) {
 
   // --- seed selection -------------------------------------------------------
   if (typeof input.select === 'number') {
-    world.selected = ((input.select % 4) + 4) % 4;
+    world.selected = ((input.select % POUCH.length) + POUCH.length) % POUCH.length;
   }
-  if (input.cycleSeed) world.selected = (world.selected + 1) % 4;
+  if (input.cycleSeed) world.selected = (world.selected + 1) % POUCH.length;
 
   // --- shop -----------------------------------------------------------------
   if (input.toggleShop) world.shopOpen = !world.shopOpen;

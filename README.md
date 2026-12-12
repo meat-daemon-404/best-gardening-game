@@ -32,7 +32,9 @@ winter only hardy kale keeps growing.
 | --- | --- |
 | WASD / arrow keys | Move the gardener (Shift to hurry) |
 | Mouse click on a plot | Till / sow / water / harvest / shoo pest |
-| 1–4 / Q | Choose a seed (carrot, tomato, pumpkin, kale) / cycle seeds |
+| 1–4 | Choose carrot, tomato, pumpkin or kale |
+| 5–8 | Choose lettuce, sunflower, corn or strawberry |
+| Q | Cycle through all eight seeds. The pouch shows the active group of four seeds. |
 | E | Water the plot beside you / refill the can at the pond |
 | H | Sell the harvest basket at the seed stall |
 | B | Open / close the seed shop |

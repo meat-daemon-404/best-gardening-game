@@ -24,8 +24,21 @@ const MIME = {
 };
 
 const server = createServer((req, res) => {
-  const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
-  const rel = normalize(urlPath === '/' ? 'game/index.html' : urlPath.replace(/^\/+/, ''));
+  let url: URL;
+  let path: string;
+  try {
+    url = new URL(req.url ?? '/', 'http://localhost');
+    path = decodeURIComponent(url.pathname);
+  } catch {
+    res.writeHead(400).end('bad request');
+    return;
+  }
+  // Keep relative module imports under /game/ and preserve ?shot= and ?seed=.
+  if (url.pathname === '/' || url.pathname === '/game') {
+    res.writeHead(302, { location: '/game/' + url.search }).end();
+    return;
+  }
+  const rel = normalize(path.replace(/^\/+/, ''));
   let file = resolve(join(root, rel));
   if (!file.startsWith(root)) {
     res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });

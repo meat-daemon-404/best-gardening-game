@@ -53,8 +53,9 @@ export const CROPS = {
   strawberry: { name: 'Strawberry', seed: 4, sell: 11, matureS: 28, stages: 3, season: 0, hardy: false, color: '#ef3b5e', leaf: '#3c9e4d', seedCount: 0 },
 };
 export const CROP_ORDER = ['carrot', 'lettuce', 'tomato', 'sunflower', 'pumpkin', 'corn', 'kale', 'strawberry'];
-// The four seeds on keys 1-4 (and in the seed pouch).
-export const POUCH = ['carrot', 'tomato', 'pumpkin', 'kale'];
+// Keep the original 1-4 shortcuts, then add the remaining shop seeds in order.
+const FIRST_POUCH = ['carrot', 'tomato', 'pumpkin', 'kale'];
+export const POUCH = [...FIRST_POUCH, ...CROP_ORDER.filter((key) => !FIRST_POUCH.includes(key))];
 
 // --- pests -----------------------------------------------------------------
 export const PEST_MIN_S = 18; // earliest next pest
