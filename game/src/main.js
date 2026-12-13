@@ -65,7 +65,7 @@ if (shotName) {
     requestAnimationFrame(frame);
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
-    const inp = input.read();
+    const inp = input.read({ deferActions: screen === 'play' && acc + dt < STEP });
 
     if (inp.mute) {
       const muted = sfx.toggleMute();
