@@ -38,9 +38,14 @@ export function createInput(canvas) {
   });
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
-  // Read the frame's input and clear the edges. Returns a fresh object the
-  // world can consume; the caller may add shop-buy info before stepping.
-  function read() {
+  function clearActions() {
+    click = null;
+    for (const k of Object.keys(edges)) delete edges[k];
+  }
+
+  // Screen controls run every frame. Keep game actions until a fixed step
+  // can consume them, even when a display renders faster than the world.
+  function read({ deferActions = false } = {}) {
     const input = {
       mx: 0, my: 0, fast: false,
       click: null, mouseX, mouseY,
@@ -54,19 +59,30 @@ export function createInput(canvas) {
     if (held.has('left') || held.has('KeyA') || held.has('ArrowLeft')) input.mx -= 1;
     if (held.has('right') || held.has('KeyD') || held.has('ArrowRight')) input.mx += 1;
     input.fast = held.has('ShiftLeft') || held.has('ShiftRight');
-    if (click) { input.click = click; click = null; }
-    if (edges.KeyE) input.water = true;
-    if (edges.KeyH) input.sell = true;
-    if (edges.KeyB) input.toggleShop = true;
-    if (edges.KeyQ) input.cycleSeed = true;
     if (edges.KeyP || edges.Escape) input.pause = true;
     if (edges.KeyM) input.mute = true;
     if (edges.KeyR) input.restart = true;
     if (edges.Space || edges.Enter) input.confirm = true;
+    if (input.pause || input.restart) {
+      // Never replay a queued purchase or plot click in a different garden.
+      clearActions();
+      return input;
+    }
+    if (deferActions) {
+      delete edges.KeyM;
+      delete edges.Space;
+      delete edges.Enter;
+      return input;
+    }
+    input.click = click;
+    if (edges.KeyE) input.water = true;
+    if (edges.KeyH) input.sell = true;
+    if (edges.KeyB) input.toggleShop = true;
+    if (edges.KeyQ) input.cycleSeed = true;
     for (let i = 0; i < POUCH.length; i++) {
       if (edges['Digit' + (i + 1)]) input.select = i;
     }
-    for (const k of Object.keys(edges)) delete edges[k];
+    clearActions();
     return input;
   }
 
